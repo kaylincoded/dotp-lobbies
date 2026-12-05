@@ -16,14 +16,10 @@
     --color-cream: #f6dfc3;
 }
 
+/* The layout is sized in rem and is about 73rem wide and 80rem tall, so the
+   root size follows the window to keep all of it on screen. */
 html {
-    font-size: 12px;
-}
-
-@media (min-width: 1600px) {
-    html {
-        font-size: 14px;
-    }
+    font-size: clamp(7px, min(1.37vw, 1.25vh), 14px);
 }
 
 .backdrop {

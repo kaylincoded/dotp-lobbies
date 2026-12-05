@@ -46,13 +46,14 @@ func main() {
 	})
 
 	mygo.App.WhenReady(func() {
+		width, height := initialSize()
 		window = mygo.NewWindow(mygo.WindowOptions{
 			Title:           title,
 			URL:             server.URL,
-			Width:           1200,
-			Height:          980,
-			MinWidth:        960,
-			MinHeight:       820,
+			Width:           width,
+			Height:          height,
+			MinWidth:        720,
+			MinHeight:       560,
 			StateKey:        "main",
 			BackgroundColor: "#20140c",
 		})
@@ -116,4 +117,18 @@ func logToFile() (closeLog func()) {
 	log.SetOutput(io.MultiWriter(os.Stderr, file))
 
 	return func() { file.Close() }
+}
+
+// initialSize fits the first window on the display the cursor is on: on a
+// small or highly scaled screen a fixed size would push the title bar off it...
+func initialSize() (width, height int) {
+	width, height = 1200, 980
+
+	area := mygo.Screen.DisplayNearestPoint(mygo.Screen.CursorScreenPoint()).WorkArea
+	if area.Width > 0 && area.Height > 0 {
+		width = min(width, area.Width*92/100)
+		height = min(height, area.Height*92/100)
+	}
+
+	return width, height
 }

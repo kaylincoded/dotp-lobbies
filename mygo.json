@@ -1,26 +1,30 @@
 {
-    "name": "Dawson Oaks Lobbies",
-    "slug": "dotp-lobbies",
-    "identifier": "io.github.kaylincoded.dotp-lobbies",
-    "version": "0.1.0",
-    "copyright": "© 2026 kaylincoded",
-    "publisher": "kaylincoded",
-    "license": "MIT",
-    "icon": "packaging/icon/icon.png",
-    "main": "./cmd/dotp-lobbies",
-    "out": "dist/desktop",
-    "resourcesExclude": ["**"],
-    "updates": {
-        "publicKey": "mX2tQ2QW/H/6lwRxY2KpI8P0ppJvttslZaidliO++dc=",
-        "github": "kaylincoded/dotp-lobbies"
-    },
-    "windows": {
-        "displayName": "Dawson Oaks Lobbies"
-    },
-    "linux": {
-        "maintainer": "kaylincoded",
-        "comment": "Browse Dawson Oaks Trailer Park lobbies and get notified when one opens",
-        "categories": ["Game"],
-        "command": "dotp-lobbies"
-    }
+  "name": "Dawson Oaks Lobbies",
+  "slug": "dotp-lobbies",
+  "identifier": "io.github.kaylincoded.dotp-lobbies",
+  "version": "0.1.1",
+  "copyright": "© 2026 kaylincoded",
+  "publisher": "kaylincoded",
+  "license": "MIT",
+  "icon": "packaging/icon/icon.png",
+  "main": "./cmd/dotp-lobbies",
+  "out": "dist/desktop",
+  "resourcesExclude": [
+    "**"
+  ],
+  "updates": {
+    "publicKey": "mX2tQ2QW/H/6lwRxY2KpI8P0ppJvttslZaidliO++dc=",
+    "github": "kaylincoded/dotp-lobbies"
+  },
+  "windows": {
+    "displayName": "Dawson Oaks Lobbies"
+  },
+  "linux": {
+    "maintainer": "kaylincoded",
+    "comment": "Browse Dawson Oaks Trailer Park lobbies and get notified when one opens",
+    "categories": [
+      "Game"
+    ],
+    "command": "dotp-lobbies"
+  }
 }

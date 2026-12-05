@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- The window and the page now fit smaller and scaled screens. The window could open taller than the screen, hiding its title bar and close button.
+
 ## 0.1.0
 
 First release.
