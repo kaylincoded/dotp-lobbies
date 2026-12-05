@@ -1,0 +1,14 @@
+#!/bin/sh
+# makensis from Debian's NSIS package in a container, for building the Windows
+# installer on machines without NSIS. Paths are mounted where they already are...
+set -eu
+
+image=dotp-lobbies-nsis
+if ! docker image inspect "$image" >/dev/null 2>&1; then
+  docker build -q -t "$image" "$(dirname "$(readlink -f "$0")")/../packaging/nsis" >/dev/null
+fi
+
+tmp=${TMPDIR:-/tmp}
+exec docker run --rm -u "$(id -u):$(id -g)" \
+  -v "$HOME:$HOME" -v "$tmp:$tmp" -v /tmp:/tmp \
+  -w "$PWD" "$image" makensis "$@"

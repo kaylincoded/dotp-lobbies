@@ -1,0 +1,66 @@
+@import 'tailwindcss';
+
+@source '../js';
+
+@source not '../../storage';
+
+@source inline("flex items-center justify-between gap-1 rounded-md border border-gray-200 border-gray-300 border-gray-900 bg-gray-900 hover:bg-gray-50 px-3 py-1.5 text-sm text-white text-gray-400 text-gray-700");
+
+@theme {
+    --font-game: Impact, 'Anton', 'Haettenschweiler', 'Arial Narrow Bold', sans-serif;
+    --font-title: 'Lilita One', 'Anton', sans-serif;
+    --font-sans: 'Barlow', ui-sans-serif, system-ui, sans-serif;
+    --color-ink: #4b3129;
+    --color-ink-soft: #7d6152;
+    --color-button: #5b3d34;
+    --color-cream: #f6dfc3;
+}
+
+html {
+    font-size: 12px;
+}
+
+@media (min-width: 1600px) {
+    html {
+        font-size: 14px;
+    }
+}
+
+.backdrop {
+    background:
+        linear-gradient(rgba(30, 14, 18, 0.32), rgba(30, 14, 18, 0.45)),
+        url('/images/backdrop.webp') center / cover fixed,
+        radial-gradient(ellipse at center, #5a3f2c 0%, #20140c 80%);
+}
+
+.parchment {
+    background-color: #dfc19f;
+    background-image:
+        radial-gradient(rgba(246, 228, 204, 0.38) 1.2px, transparent 1.7px),
+        radial-gradient(ellipse at 40% 35%, rgba(255, 240, 215, 0.18), transparent 70%);
+    background-size:
+        5px 5px,
+        100% 100%;
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 244, 224, 0.7),
+        0 0 0 1px rgba(60, 38, 26, 0.35),
+        0 12px 40px rgba(0, 0, 0, 0.5);
+}
+
+.list-well {
+    background-color: rgba(200, 172, 140, 0.12);
+    box-shadow:
+        inset 0 0 0 2px #d4ad78,
+        inset 0 0 0 3px rgba(255, 240, 215, 0.35);
+}
+
+.title-badge {
+    border-radius: 1.6rem;
+    background-color: #5b3d34;
+    background-image: radial-gradient(rgba(255, 230, 200, 0.1) 1.4px, transparent 1.9px);
+    background-size: 7px 7px;
+    box-shadow:
+        0 0 0 0.45rem #f1d9b5,
+        0 0 0 0.7rem #3a2620,
+        0 1rem 2.4rem rgba(0, 0, 0, 0.5);
+}
