@@ -88,7 +88,14 @@ export default function Index({ lobbies, rules, rulesList, error }: Props) {
 
     const watchCount = Object.keys(watching).length;
     const polling = autoRefresh || watchCount > 0;
-    const { start, stop } = usePoll(pollInterval, { only: ['lobbies'] }, { autoStart: false, background: 'continue' });
+    // Marked on each finished refresh: Inertia keeps an unchanged lobbies prop as it was, so the data can't tell...
+    const [updatedAt, setUpdatedAt] = useState(() => Date.now());
+    const markUpdated = () => setUpdatedAt(Date.now());
+    const { start, stop } = usePoll(
+        pollInterval,
+        { only: ['lobbies'], onSuccess: markUpdated },
+        { autoStart: false, background: 'continue' },
+    );
 
     useEffect(() => {
         if (polling) {
@@ -145,6 +152,7 @@ export default function Index({ lobbies, rules, rulesList, error }: Props) {
             preserveState: true,
             preserveScroll: true,
             onStart: () => setRefreshing(true),
+            onSuccess: markUpdated,
             onFinish: () => setRefreshing(false),
         });
     };
@@ -166,7 +174,7 @@ export default function Index({ lobbies, rules, rulesList, error }: Props) {
                         Lobbies
                     </h1>
 
-                    <LobbyStats lobbies={lobbies} />
+                    <LobbyStats lobbies={lobbies} updatedAt={updatedAt} />
                 </header>
 
                 <main className="parchment relative w-[70rem] shrink-0 rounded-[7px] px-6 pt-8 pb-5">
@@ -371,13 +379,8 @@ function UpdateCheck({ version }: { version: string }) {
     );
 }
 
-function LobbyStats({ lobbies }: { lobbies: Lobby[] }) {
-    const [updatedAt, setUpdatedAt] = useState(() => Date.now());
+function LobbyStats({ lobbies, updatedAt }: { lobbies: Lobby[]; updatedAt: number }) {
     const [now, setNow] = useState(() => Date.now());
-
-    useEffect(() => {
-        setUpdatedAt(Date.now());
-    }, [lobbies]);
 
     useEffect(() => {
         const timer = window.setInterval(() => setNow(Date.now()), 1000);

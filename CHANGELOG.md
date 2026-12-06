@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3
+
+- "Updated" now resets after every refresh. When the lobby list didn't change between refreshes (for example, no open lobbies), it kept counting up even though Auto Refresh was checking every 15 seconds.
+
 ## 0.1.2
 
 - Auto Refresh and the lobbies you're watching are remembered after you close the app. Turn Auto Refresh on once more after updating and it stays on.
