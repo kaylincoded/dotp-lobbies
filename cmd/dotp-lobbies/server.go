@@ -19,6 +19,7 @@ import (
 	"github.com/egoist/mygo"
 
 	"app/bootstrap"
+	"app/preferences"
 	"app/public"
 	"app/services"
 )
@@ -40,6 +41,11 @@ func startServer(ctx context.Context) (*server, error) {
 	key, err := appKey()
 	if err != nil {
 		return nil, err
+	}
+
+	dataDir, err := mygo.App.Path(mygo.PathUserData)
+	if err != nil {
+		return nil, fmt.Errorf("finding the data directory: %w", err)
 	}
 
 	addr, err := freeLoopbackAddr()
@@ -78,6 +84,7 @@ func startServer(ctx context.Context) (*server, error) {
 	shared := services.From(app.Context(ctx))
 	shared.Notifier = desktopNotifier{}
 	shared.Updates = checker
+	shared.Preferences = preferences.NewFile(filepath.Join(dataDir, "preferences.json"))
 
 	go func() {
 		if err := app.Serve(ctx, addr); err != nil && !errors.Is(err, http.ErrServerClosed) {

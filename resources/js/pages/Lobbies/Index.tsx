@@ -42,6 +42,11 @@ interface Props {
 
 type Watching = Record<string, string>;
 
+interface Preferences {
+    autoRefresh: boolean;
+    watching: Watching;
+}
+
 const autoRefreshKey = 'dotp.autoRefresh';
 const watchingKey = 'dotp.watching';
 const pollInterval = 15_000;
@@ -54,12 +59,32 @@ export default function Index({ lobbies, rules, rulesList, error }: Props) {
     const [autoRefresh, setAutoRefresh] = useState(false);
     const [watching, setWatching] = useState<Watching>({});
     const [blocked, setBlocked] = useState(false);
-    const { desktop, version } = usePage<{ desktop: boolean; version: string }>().props;
+    const { desktop, version, preferences } = usePage<{
+        desktop: boolean;
+        version: string;
+        preferences: Preferences | null;
+    }>().props;
 
+    // The desktop app keeps these in a file; the browser in localStorage...
     useEffect(() => {
+        if (preferences) {
+            setAutoRefresh(preferences.autoRefresh);
+            setWatching(preferences.watching);
+            return;
+        }
         setAutoRefresh(readStorage(autoRefreshKey, false));
         setWatching(readStorage(watchingKey, {}));
+        // Only the first render's preferences: later partial reloads don't carry them...
     }, []);
+
+    const persist = (next: Preferences) => {
+        if (preferences) {
+            void savePreferences(next);
+            return;
+        }
+        writeStorage(autoRefreshKey, next.autoRefresh);
+        writeStorage(watchingKey, next.watching);
+    };
 
     const watchCount = Object.keys(watching).length;
     const polling = autoRefresh || watchCount > 0;
@@ -84,12 +109,12 @@ export default function Index({ lobbies, rules, rulesList, error }: Props) {
         const remaining = { ...watching };
         opened.forEach((lobby) => delete remaining[lobby.hostId]);
         setWatching(remaining);
-        writeStorage(watchingKey, remaining);
+        persist({ autoRefresh, watching: remaining });
     }, [lobbies, watching]);
 
     const toggleAutoRefresh = (enabled: boolean) => {
         setAutoRefresh(enabled);
-        writeStorage(autoRefreshKey, enabled);
+        persist({ autoRefresh: enabled, watching });
     };
 
     const toggleWatch = async (lobby: Lobby) => {
@@ -107,7 +132,7 @@ export default function Index({ lobbies, rules, rulesList, error }: Props) {
 
         setBlocked(false);
         setWatching(next);
-        writeStorage(watchingKey, next);
+        persist({ autoRefresh, watching: next });
     };
 
     const current = Math.max(
@@ -482,8 +507,9 @@ function MemberPanel({
                 <h3>
                     Players {lobby.players}/{lobby.maxPlayers}
                 </h3>
-                <span>
+                <span className="flex items-center gap-1.5">
                     Code <span className="text-ink">{lobby.code || '-'}</span>
+                    {lobby.code && <CopyButton text={lobby.code} label="Copy lobby code" />}
                 </span>
             </div>
 
@@ -619,6 +645,71 @@ function GameCheckbox({
     );
 }
 
+function CopyButton({ text, label }: { text: string; label: string }) {
+    const [copied, setCopied] = useState(false);
+
+    useEffect(() => {
+        if (!copied) {
+            return;
+        }
+        const timer = window.setTimeout(() => setCopied(false), 1500);
+        return () => window.clearTimeout(timer);
+    }, [copied]);
+
+    const copy = async () => {
+        if (await copyText(text)) {
+            setCopied(true);
+        }
+    };
+
+    return (
+        <button
+            type="button"
+            title={copied ? 'Copied' : label}
+            aria-label={copied ? 'Copied' : label}
+            onClick={() => void copy()}
+            className="inline-flex h-[1.9rem] w-[1.9rem] items-center justify-center rounded-[4px] text-ink-soft transition hover:bg-ink/10 hover:text-ink"
+        >
+            {copied ? (
+                <svg
+                    viewBox="0 0 12 10"
+                    className="h-[1.1rem] w-[1.1rem] fill-none stroke-current stroke-[2.2]"
+                    aria-hidden
+                >
+                    <path d="M1 5.2 L4.4 8.5 L11 1.5" />
+                </svg>
+            ) : (
+                <svg viewBox="0 0 16 16" className="h-[1.3rem] w-[1.3rem] fill-current" aria-hidden>
+                    <path
+                        d="M5.5 1h6A2.5 2.5 0 0 1 14 3.5v6a2.5 2.5 0 0 1-2.5 2.5H11V9.5V4.5A1.5 1.5 0 0 0 9.5 3H4.5v-.5A1.5 1.5 0 0 1 5.5 1Z"
+                        opacity="0.55"
+                    />
+                    <path d="M3.5 4h5A1.5 1.5 0 0 1 10 5.5v8A1.5 1.5 0 0 1 8.5 15h-5A1.5 1.5 0 0 1 2 13.5v-8A1.5 1.5 0 0 1 3.5 4Z" />
+                </svg>
+            )}
+        </button>
+    );
+}
+
+// The async Clipboard API needs a focused, secure page; the hidden-textarea
+// fallback covers webviews that don't grant it...
+async function copyText(text: string): Promise<boolean> {
+    try {
+        await navigator.clipboard.writeText(text);
+        return true;
+    } catch {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        const ok = document.execCommand('copy');
+        area.remove();
+        return ok;
+    }
+}
+
 function PersonIcon({ className }: { className: string }) {
     return (
         <svg viewBox="0 0 16 16" className={className} aria-hidden>
@@ -677,6 +768,18 @@ async function notifyJoinable(lobby: Lobby, desktop: boolean) {
         window.location.href = lobby.joinUrl;
         notification.close();
     };
+}
+
+async function savePreferences(preferences: Preferences) {
+    await fetch('/preferences', {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+            'X-XSRF-TOKEN': xsrfToken(),
+        },
+        body: JSON.stringify(preferences),
+    });
 }
 
 function xsrfToken(): string {

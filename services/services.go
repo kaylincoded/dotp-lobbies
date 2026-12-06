@@ -7,6 +7,7 @@ import (
 	"go.laravel.com/config"
 
 	"app/notifier"
+	"app/preferences"
 	"app/steam"
 	"app/updates"
 )
@@ -17,6 +18,8 @@ type Services struct {
 	Notifier notifier.Notifier
 	// Updates is set by the desktop app; nil in a browser...
 	Updates updates.Checker
+	// Preferences is set by the desktop app; nil in a browser...
+	Preferences preferences.Store
 }
 
 func New(env *config.Env, app *laravel.App) Services {

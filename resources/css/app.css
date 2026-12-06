@@ -20,6 +20,9 @@
    root size follows the window to keep all of it on screen. */
 html {
     font-size: clamp(7px, min(1.37vw, 1.25vh), 14px);
+    /* An app, not a document: nothing on the page is selectable. */
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 .backdrop {

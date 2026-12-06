@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+- Auto Refresh and the lobbies you're watching are remembered after you close the app. Turn Auto Refresh on once more after updating and it stays on.
+- A copy button next to a lobby's code.
+- The app behaves like an app rather than a web page: no text highlighting and no right-click menu.
+
 ## 0.1.1
 
 - The window and the page now fit smaller and scaled screens. The window could open taller than the screen, hiding its title bar and close button.

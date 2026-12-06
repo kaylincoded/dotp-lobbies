@@ -53,6 +53,21 @@ func Options() laravel.Options {
 	}
 }
 
+// savedPreferences is null in a browser, where the page keeps its own...
+func savedPreferences(r *web.Request) any {
+	store := services.From(r).Preferences
+	if store == nil {
+		return nil
+	}
+
+	saved, err := store.Load(r)
+	if err != nil {
+		return nil
+	}
+
+	return saved
+}
+
 func appVersion(r *web.Request) string {
 	if checker := services.From(r).Updates; checker != nil {
 		return checker.Version()
@@ -63,9 +78,10 @@ func appVersion(r *web.Request) string {
 
 func share(r *web.Request) (inertia.Props, error) {
 	return inertia.Props{
-		"name":    config.From(r).App.Name,
-		"status":  r.Session().Get("status"),
-		"desktop": services.From(r).Notifier != nil,
-		"version": appVersion(r),
+		"name":        config.From(r).App.Name,
+		"status":      r.Session().Get("status"),
+		"desktop":     services.From(r).Notifier != nil,
+		"version":     appVersion(r),
+		"preferences": savedPreferences(r),
 	}, nil
 }
