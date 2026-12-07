@@ -1,5 +1,13 @@
 import { Head, router, usePage, usePoll } from '@inertiajs/react';
-import { type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+    type KeyboardEvent,
+    type PointerEvent,
+    type RefObject,
+    useEffect,
+    useLayoutEffect,
+    useRef,
+    useState,
+} from 'react';
 
 interface Member {
     id: string;
@@ -59,6 +67,7 @@ const columns = 'grid grid-cols-[17rem_5.75rem_7.6rem_11.2rem_1fr_7rem] items-ce
 
 export default function Index({ lobbies, rules, rulesList, error }: Props) {
     const [openId, setOpenId] = useState<string | null>(null);
+    const listRef = useRef<HTMLDivElement>(null);
     const [refreshing, setRefreshing] = useState(false);
     const [autoRefresh, setAutoRefresh] = useState(false);
     const [watching, setWatching] = useState<Watching>({});
@@ -192,7 +201,11 @@ export default function Index({ lobbies, rules, rulesList, error }: Props) {
                     </div>
 
                     <div className="flex gap-2">
-                        <div className="list-well h-[47.5rem] flex-1 overflow-y-auto rounded-[8px] px-0.5 [scrollbar-width:none]">
+                        <div
+                            ref={listRef}
+                            id="lobby-list"
+                            className="list-well h-[47.5rem] flex-1 overflow-y-auto rounded-[8px] px-0.5 [scrollbar-width:none]"
+                        >
                             {error && (
                                 <div className="flex h-full flex-col items-center justify-center gap-2 px-8 text-center">
                                     <p className="text-[2.6rem] text-ink">{error.title}</p>
@@ -219,7 +232,7 @@ export default function Index({ lobbies, rules, rulesList, error }: Props) {
                                 />
                             ))}
                         </div>
-                        <div className="mt-3 h-[45rem] w-2.5 rounded-full bg-button" aria-hidden />
+                        <GameScrollbar target={listRef} />
                     </div>
 
                     <div className="mt-6 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
@@ -507,6 +520,103 @@ const OUTLINE = Array.from({ length: 16 }, (_, i) => {
 
     return `${x}em ${y}em 0 #1b1210`;
 }).join(', ');
+
+// GameScrollbar stands in for the list's hidden native scrollbar, drawn the
+// way the game draws its own: a dark thumb on a faint track.
+function GameScrollbar({ target }: { target: RefObject<HTMLDivElement | null> }) {
+    const track = useRef<HTMLDivElement>(null);
+    const drag = useRef<{ startY: number; startScroll: number } | null>(null);
+    const [thumb, setThumb] = useState({ top: 0, height: 1, scrollable: false });
+
+    useEffect(() => {
+        const list = target.current;
+        if (!list) return;
+
+        const measure = () => {
+            const { scrollTop, scrollHeight, clientHeight } = list;
+            const scrollable = scrollHeight > clientHeight + 1;
+            const height = scrollable ? Math.max(clientHeight / scrollHeight, 0.08) : 1;
+            const top = scrollable ? (scrollTop / (scrollHeight - clientHeight)) * (1 - height) : 0;
+            setThumb({ top, height, scrollable });
+        };
+
+        // Rows open and close and the list refreshes, so watch the content's size, not just the list's.
+        const resize = new ResizeObserver(measure);
+        const watchChildren = () => {
+            resize.disconnect();
+            resize.observe(list);
+            for (const child of Array.from(list.children)) resize.observe(child);
+            measure();
+        };
+        const mutations = new MutationObserver(watchChildren);
+        mutations.observe(list, { childList: true });
+        list.addEventListener('scroll', measure, { passive: true });
+        watchChildren();
+
+        return () => {
+            list.removeEventListener('scroll', measure);
+            mutations.disconnect();
+            resize.disconnect();
+        };
+    }, [target]);
+
+    const scrollPerPixel = () => {
+        const list = target.current;
+        const height = track.current?.clientHeight ?? 0;
+        if (!list || height === 0) return 0;
+
+        return (list.scrollHeight - list.clientHeight) / (height * (1 - thumb.height));
+    };
+
+    const startDrag = (event: PointerEvent<HTMLDivElement>) => {
+        if (!thumb.scrollable || !target.current) return;
+        event.preventDefault();
+        event.stopPropagation();
+        event.currentTarget.setPointerCapture(event.pointerId);
+        drag.current = { startY: event.clientY, startScroll: target.current.scrollTop };
+    };
+
+    const moveDrag = (event: PointerEvent<HTMLDivElement>) => {
+        if (!drag.current || !target.current) return;
+        target.current.scrollTop = drag.current.startScroll + (event.clientY - drag.current.startY) * scrollPerPixel();
+    };
+
+    const endDrag = () => {
+        drag.current = null;
+    };
+
+    const page = (event: PointerEvent<HTMLDivElement>) => {
+        const list = target.current;
+        const bounds = track.current?.getBoundingClientRect();
+        if (!list || !bounds || !thumb.scrollable) return;
+
+        const thumbTop = bounds.top + thumb.top * bounds.height;
+        const direction = event.clientY < thumbTop ? -1 : 1;
+        list.scrollBy({ top: direction * list.clientHeight * 0.9, behavior: 'smooth' });
+    };
+
+    return (
+        <div
+            ref={track}
+            role="scrollbar"
+            aria-controls="lobby-list"
+            aria-orientation="vertical"
+            aria-valuenow={Math.round((thumb.top / Math.max(1 - thumb.height, 0.0001)) * 100)}
+            className="relative mt-3 h-[45rem] w-2.5 rounded-full bg-button/20"
+            onPointerDown={page}
+            onWheel={(event) => target.current?.scrollBy({ top: event.deltaY })}
+        >
+            <div
+                className={`absolute inset-x-0 rounded-full bg-button ${thumb.scrollable ? 'cursor-grab hover:bg-[#6d4a3a] active:cursor-grabbing' : ''}`}
+                style={{ top: `${thumb.top * 100}%`, height: `${thumb.height * 100}%` }}
+                onPointerDown={startDrag}
+                onPointerMove={moveDrag}
+                onPointerUp={endDrag}
+                onPointerCancel={endDrag}
+            />
+        </div>
+    );
+}
 
 function MemberPanel({
     lobby,
