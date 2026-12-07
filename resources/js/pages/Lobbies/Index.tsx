@@ -191,7 +191,7 @@ export default function Index({ lobbies, rules, rulesList, error }: Props) {
                 </header>
 
                 <main className="parchment relative w-[70rem] shrink-0 rounded-[7px] px-6 pt-8 pb-5">
-                    <div className={`${columns} px-3 pb-2 text-[1.35rem] text-ink-soft`}>
+                    <div className={`${columns} px-4 pb-2 text-[1.35rem] text-ink-soft`}>
                         <span>Lobby Name</span>
                         <span>Players</span>
                         <span>Language</span>
