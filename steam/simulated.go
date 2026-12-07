@@ -25,6 +25,8 @@ func ParseProblem(name string) (Problem, bool) {
 		return SteamUnavailable, true
 	case "library-unavailable":
 		return LibraryUnavailable, true
+	case "steam-unsupported":
+		return SteamUnsupported, true
 	default:
 		return 0, false
 	}

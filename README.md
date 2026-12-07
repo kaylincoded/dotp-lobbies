@@ -52,7 +52,7 @@ Each release also has `.deb` and `.rpm` packages. Those don't update themselves,
 
 ## How it works
 
-The app talks to your local Steam client through the Steamworks API, as the game would. It asks Steam for the game's public lobbies with the same filters the game uses, and reads the lobby details the game publishes (house rules, language, play style and state). It also adds lobbies your friends are in that the public search leaves out, such as full ones.
+The app talks to your local Steam client through the Steamworks API, as the game would, but without registering as the running game: Steam doesn't show you as playing or tell your friends you are. It asks Steam for the game's public lobbies with the same filters the game uses, and reads the lobby details the game publishes (house rules, language, play style and state). It also adds lobbies your friends are in that the public search leaves out, such as full ones.
 
 Steam only shares a lobby's full member list with players inside it. From outside, the app can show the host, your friends, and you, and counts the rest.
 
@@ -62,6 +62,7 @@ Everything runs on your computer. The app talks to Steam, and to GitHub to check
 
 - **Not getting notifications:** start the app with `--test-notification` to show a sample one right away. On Windows they appear as notification-area balloons, so check that Focus Assist (Do Not Disturb) isn't hiding them.
 - **"Steam isn't running" or "isn't ready":** open Steam and sign in, then press Refresh.
+- **"This version of Steam isn't supported yet":** a Steam update moved the part of Steam the app uses to connect without showing you as playing. Update the app.
 
 ## Development
 
@@ -85,7 +86,7 @@ go run ./cmd/dotp-lobbies                  # the desktop app
 go tool mygo build -platform linux/amd64   # packages, in dist/desktop
 ```
 
-`APP_ENV=local DOTP_SIMULATE_PROBLEM=game-not-installed go run . serve` previews an error state (also `steam-not-running`, `steam-unavailable` and `library-unavailable`).
+`APP_ENV=local DOTP_SIMULATE_PROBLEM=game-not-installed go run . serve` previews an error state (also `steam-not-running`, `steam-unavailable`, `library-unavailable` and `steam-unsupported`).
 
 Releases are built and signed locally. See [docs/RELEASING.md](docs/RELEASING.md).
 

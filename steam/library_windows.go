@@ -9,6 +9,7 @@ import (
 	"strings"
 	"syscall"
 
+	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 )
 
@@ -30,6 +31,18 @@ func openLibrary() (uintptr, error) {
 	}
 
 	handle, err := syscall.LoadLibrary(path)
+	if err != nil {
+		return 0, fmt.Errorf("steam: loading %s: %w", path, err)
+	}
+
+	return uintptr(handle), nil
+}
+
+// openClientLibrary loads Steam's own library. Its dependencies sit beside it
+// in Steam's folder, which the altered search path makes Windows look in.
+func openClientLibrary() (uintptr, error) {
+	path := filepath.Join(steamRoot(), "steamclient64.dll")
+	handle, err := windows.LoadLibraryEx(path, 0, windows.LOAD_WITH_ALTERED_SEARCH_PATH)
 	if err != nil {
 		return 0, fmt.Errorf("steam: loading %s: %w", path, err)
 	}

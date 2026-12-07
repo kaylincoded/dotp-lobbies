@@ -33,6 +33,23 @@ func openLibrary() (uintptr, error) {
 	return handle, nil
 }
 
+// openClientLibrary loads Steam's own library from where the Steam client
+// installs it for steam_api to find.
+func openClientLibrary() (uintptr, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return 0, fmt.Errorf("steam: finding the home directory: %w", err)
+	}
+
+	path := filepath.Join(home, ".steam", "sdk64", "steamclient.so")
+	handle, err := purego.Dlopen(path, purego.RTLD_NOW|purego.RTLD_LOCAL)
+	if err != nil {
+		return 0, fmt.Errorf("steam: loading %s: %w", path, err)
+	}
+
+	return handle, nil
+}
+
 func lookup(handle uintptr, name string) (uintptr, error) {
 	return purego.Dlsym(handle, name)
 }

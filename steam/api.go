@@ -14,15 +14,13 @@ const LibraryEnv = "DOTP_STEAM_API"
 
 // api holds the Steamworks flat API functions the client calls...
 type api struct {
-	initFlat     func(errMsg *byte) int32
-	shutdown     func()
-	runCallbacks func()
+	// The interface versions the flat functions below are built for.
+	matchmaking string
+	user        string
+	utils       string
+	friends     string
 
-	matchmaking func() uintptr
-	user        func() uintptr
-	steamID     func(user uintptr) uint64
-	utils       func() uintptr
-	friends     func() uintptr
+	steamID func(user uintptr) uint64
 
 	addStringFilter   func(mm uintptr, key, value string, comparison int32)
 	addDistanceFilter func(mm uintptr, filter int32)
@@ -64,26 +62,23 @@ func loadAPI() (*api, error) {
 
 	a := &api{}
 	register := func(fn any, names ...string) error {
-		for _, name := range names {
-			if symbol, err := lookup(handle, name); err == nil && symbol != 0 {
-				purego.RegisterFunc(fn, symbol)
-				return nil
-			}
-		}
-
-		return fmt.Errorf("steam: %s is missing from the Steamworks API library", names[0])
+		return registerFrom(handle, fn, names...)
 	}
 
-	// Interface accessors are versioned; the game's DLL is older than the bundled Linux library...
+	// The library names its interface versions only in its accessors, and the
+	// game's DLL is older than the bundled Linux library.
 	err = errors.Join(
-		register(&a.initFlat, "SteamAPI_InitFlat"),
-		register(&a.shutdown, "SteamAPI_Shutdown"),
-		register(&a.runCallbacks, "SteamAPI_RunCallbacks"),
-		register(&a.matchmaking, "SteamAPI_SteamMatchmaking_v009"),
-		register(&a.user, "SteamAPI_SteamUser_v023"),
+		interfaceVersion(handle, &a.matchmaking, version{"SteamMatchMaking009", "SteamAPI_SteamMatchmaking_v009"}),
+		interfaceVersion(handle, &a.user, version{"SteamUser023", "SteamAPI_SteamUser_v023"}),
+		interfaceVersion(handle, &a.utils,
+			version{"SteamUtils011", "SteamAPI_SteamUtils_v011"},
+			version{"SteamUtils010", "SteamAPI_SteamUtils_v010"},
+		),
+		interfaceVersion(handle, &a.friends,
+			version{"SteamFriends018", "SteamAPI_SteamFriends_v018"},
+			version{"SteamFriends017", "SteamAPI_SteamFriends_v017"},
+		),
 		register(&a.steamID, "SteamAPI_ISteamUser_GetSteamID"),
-		register(&a.utils, "SteamAPI_SteamUtils_v011", "SteamAPI_SteamUtils_v010"),
-		register(&a.friends, "SteamAPI_SteamFriends_v018", "SteamAPI_SteamFriends_v017"),
 		register(&a.addStringFilter, "SteamAPI_ISteamMatchmaking_AddRequestLobbyListStringFilter"),
 		register(&a.addDistanceFilter, "SteamAPI_ISteamMatchmaking_AddRequestLobbyListDistanceFilter"),
 		register(&a.requestLobbyList, "SteamAPI_ISteamMatchmaking_RequestLobbyList"),
@@ -108,6 +103,34 @@ func loadAPI() (*api, error) {
 	}
 
 	return a, nil
+}
+
+func registerFrom(handle uintptr, fn any, names ...string) error {
+	for _, name := range names {
+		if symbol, err := lookup(handle, name); err == nil && symbol != 0 {
+			purego.RegisterFunc(fn, symbol)
+			return nil
+		}
+	}
+
+	return fmt.Errorf("steam: %s is missing from Steam's library", names[0])
+}
+
+type version struct {
+	name     string
+	accessor string
+}
+
+// interfaceVersion sets name to the first of the versions the library has an accessor for.
+func interfaceVersion(handle uintptr, name *string, versions ...version) error {
+	for _, v := range versions {
+		if symbol, err := lookup(handle, v.accessor); err == nil && symbol != 0 {
+			*name = v.name
+			return nil
+		}
+	}
+
+	return fmt.Errorf("steam: %s is missing from Steam's library", versions[0].accessor)
 }
 
 func libraryOverride() string {

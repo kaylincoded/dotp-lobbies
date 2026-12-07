@@ -7,7 +7,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
 	"strconv"
 	"strings"
 	"sync"
@@ -19,8 +18,6 @@ const (
 	cmpNotEqual       = 3
 	distanceWorldwide = 3
 	cbLobbyMatchList  = 510
-	initOK            = 0
-	initNoSteamClient = 2
 	friendFlagRegular = 0x04
 )
 
@@ -59,6 +56,7 @@ type Client struct {
 
 	mu      sync.Mutex
 	api     *api
+	conn    *connection
 	mm      uintptr
 	utils   uintptr
 	friends uintptr
@@ -114,14 +112,13 @@ func (c *Client) Lobbies(ctx context.Context) ([]RawLobby, error) {
 	return lobbies, nil
 }
 
-// Close disconnects from Steam, so Steam stops treating the game as running.
 func (c *Client) Close() {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 
 	if c.api != nil {
-		c.api.shutdown()
-		c.api = nil
+		c.conn.close()
+		c.api, c.conn = nil, nil
 	}
 }
 
@@ -139,29 +136,23 @@ func (c *Client) init() error {
 		return &Error{Problem: LibraryUnavailable, Err: err}
 	}
 
-	// SteamAppId replaces steam_appid.txt in the working directory...
-	os.Setenv("SteamAppId", strconv.Itoa(c.appID))
-	os.Setenv("SteamGameId", strconv.Itoa(c.appID))
-
-	var msg [1024]byte
-	if r := api.initFlat(&msg[0]); r != initOK {
-		problem := SteamUnavailable
-		if r == initNoSteamClient {
-			problem = SteamNotRunning
-		}
-		return &Error{Problem: problem, Err: fmt.Errorf("SteamAPI_InitFlat returned %d: %s", r, cString(msg[:]))}
+	conn, err := connect(c.appID)
+	if err != nil {
+		return err
 	}
 
-	c.mm, c.utils, c.friends = api.matchmaking(), api.utils(), api.friends()
-	if user := api.user(); user != 0 {
+	c.mm = conn.userInterface(clientMatchmaking, api.matchmaking)
+	c.friends = conn.userInterface(clientFriends, api.friends)
+	c.utils = conn.utils(api.utils)
+	if user := conn.userInterface(clientUser, api.user); user != 0 {
 		c.self = api.steamID(user)
 	}
 	if c.mm == 0 || c.utils == 0 || c.friends == 0 || c.self == 0 {
-		api.shutdown()
+		conn.close()
 		return errors.New("steam: required interface versions are not available in the Steamworks API library")
 	}
 
-	c.api = api
+	c.api, c.conn = api, conn
 
 	return nil
 }
@@ -199,7 +190,7 @@ func (c *Client) await(ctx context.Context, call uint64) error {
 	defer cancel()
 
 	for {
-		c.api.runCallbacks()
+		c.conn.runCallbacks()
 
 		var failed bool
 		if c.api.isCallCompleted(c.utils, call, &failed) {
@@ -274,7 +265,7 @@ func (c *Client) resolveOwnerNames(ctx context.Context, lobbies []RawLobby) {
 		case <-ctx.Done():
 			return
 		case <-time.After(100 * time.Millisecond):
-			c.api.runCallbacks()
+			c.conn.runCallbacks()
 		}
 	}
 }
@@ -365,7 +356,7 @@ func (c *Client) missingLobbies(ctx context.Context, listed []RawLobby, wanted [
 
 	found := []RawLobby{}
 	for len(pending) > 0 {
-		c.api.runCallbacks()
+		c.conn.runCallbacks()
 
 		waiting := pending[:0]
 		for _, id := range pending {

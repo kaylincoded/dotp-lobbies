@@ -12,10 +12,9 @@ import (
 	"time"
 )
 
-// Connecting to Steam as the game makes Steam treat the game as running: it
-// shows Stop instead of Play and tells friends you're playing. So each query
-// runs in a short-lived copy of the executable that connects, asks, and exits,
-// holding the connection for a fraction of a second rather than the app's lifetime...
+// Each query runs in a short-lived copy of the executable that connects, asks,
+// and exits. The connection goes through Steam's internal interface (see
+// connection.go), so if a Steam update breaks it, a helper fails and not the app.
 const helperArg = "__dotp-steam-lobbies"
 
 // helperEnv marks a helper process; one never starts another, so a mistake

@@ -9,6 +9,8 @@ const (
 	SteamNotRunning
 	SteamUnavailable
 	LibraryUnavailable
+	// SteamUnsupported means a Steam update moved what connection.go relies on.
+	SteamUnsupported
 )
 
 type Error struct {
@@ -32,6 +34,8 @@ func (p Problem) Title() string {
 		return "Steam isn't running"
 	case LibraryUnavailable:
 		return "Steam's library couldn't be loaded"
+	case SteamUnsupported:
+		return "This version of Steam isn't supported yet"
 	default:
 		return "Steam isn't ready"
 	}
@@ -45,6 +49,8 @@ func (p Problem) Hint() string {
 		return "Start Steam and sign in, then refresh."
 	case LibraryUnavailable:
 		return "Reinstall the app, or verify the game's files in Steam, then refresh."
+	case SteamUnsupported:
+		return "Update Dawson Oaks Lobbies, then refresh."
 	default:
 		return "Make sure Steam is open and you're signed in, then refresh."
 	}
