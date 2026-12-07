@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.4
+
+- The lobby you're in lists everyone in it, not only the host, you and your friends.
+- While you're playing, each player's character name shows next to their Steam name, and their Steam name is in their player color, as in the game's lobby.
+- Steam no longer shows the game as running, or tells friends you're playing, while the app is open.
+- Players who aren't your friends are no longer labeled "Friend".
+
 ## 0.1.3
 
 - "Updated" now resets after every refresh. When the lobby list didn't change between refreshes (for example, no open lobbies), it kept counting up even though Auto Refresh was checking every 15 seconds.
