@@ -497,20 +497,16 @@ function FitName({ name }: { name: string }) {
     );
 }
 
-// OUTLINE draws the dark edge the game puts around colored player names; text
-// shadows rather than -webkit-text-stroke, which eats into the letters.
-const OUTLINE = [
-    [1, 0],
-    [-1, 0],
-    [0, 1],
-    [0, -1],
-    [1, 1],
-    [-1, -1],
-    [1, -1],
-    [-1, 1],
-]
-    .map(([x, y]) => `${x * 0.07}rem ${y * 0.07}rem 0 #1b1210`)
-    .join(', ');
+// OUTLINE draws the dark edge the game puts around colored player names. It's
+// in em so it scales with the text like the game's, and uses 16 text shadows
+// around a circle; -webkit-text-stroke would eat into the letters instead.
+const OUTLINE = Array.from({ length: 16 }, (_, i) => {
+    const angle = (i / 16) * 2 * Math.PI;
+    const x = (Math.cos(angle) * 0.075).toFixed(3);
+    const y = (Math.sin(angle) * 0.075).toFixed(3);
+
+    return `${x}em ${y}em 0 #1b1210`;
+}).join(', ');
 
 function MemberPanel({
     lobby,
@@ -549,7 +545,7 @@ function MemberPanel({
                                 href={member.profileUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                className={`truncate text-[1.6rem] uppercase ${member.color ? '-mx-[0.15rem] px-[0.15rem] hover:brightness-110' : 'hover:text-[#7a4a32]'}`}
+                                className={`truncate text-[1.6rem] uppercase ${member.color ? '-mx-[0.12em] px-[0.12em] hover:brightness-110' : 'hover:text-[#7a4a32]'}`}
                                 style={member.color ? { color: member.color, textShadow: OUTLINE } : undefined}
                             >
                                 {member.name || member.id}
