@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.8
+
+- The lobby you're playing in keeps its host's name. It could switch to another player's name during a match, or to yours near the end as people left.
+
 ## 0.1.7
 
 - Checking lobbies no longer makes Steam show you as playing. Since 0.1.4, friends got a "now playing" notification every time the list refreshed, which with Auto Refresh was every 15 seconds.
