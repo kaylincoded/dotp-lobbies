@@ -45,6 +45,9 @@ type processMemory struct {
 
 func (m processMemory) Read(addr uint64, size int) ([]byte, error) {
 	buf := make([]byte, size)
+	if size == 0 {
+		return buf, nil
+	}
 	var read uintptr
 	if err := windows.ReadProcessMemory(m.process, uintptr(addr), &buf[0], uintptr(size), &read); err != nil {
 		return nil, fmt.Errorf("reading %#x: %w", addr, err)

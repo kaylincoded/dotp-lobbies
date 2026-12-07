@@ -147,6 +147,33 @@ func (g *fakeGame) firstRecord(base uint64, l layout) uint64 {
 	return r.ptr(r.ptr(list+listItems) + arrayData)
 }
 
+func TestReadPlayersWithAnEmptyCharacterName(t *testing.T) {
+	l := layouts[0]
+	game := newFakeGame()
+	base := game.module(l)
+	want := []Player{{SteamID: 10, Name: "PorchLightPete", Character: "", Color: "#EC8175"}}
+	game.lobby(base, l, want)
+
+	got, err := readPlayers(zeroSizeChecked{game}, base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fmt.Sprint(got) != fmt.Sprint(want) {
+		t.Fatalf("got %v, want %v", got, want)
+	}
+}
+
+// zeroSizeChecked fails zero-byte reads, which ReadProcessMemory can't do.
+type zeroSizeChecked struct{ *fakeGame }
+
+func (z zeroSizeChecked) Read(addr uint64, size int) ([]byte, error) {
+	if size == 0 {
+		return nil, fmt.Errorf("zero-byte read at %#x", addr)
+	}
+
+	return z.fakeGame.Read(addr, size)
+}
+
 func TestReadPlayersRefusesAnUnknownGameBuild(t *testing.T) {
 	l := layouts[0]
 	l.stamp++

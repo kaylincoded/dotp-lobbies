@@ -181,7 +181,7 @@ type reader struct {
 }
 
 func (r *reader) bytes(addr uint64, size int) []byte {
-	if r.err != nil {
+	if r.err != nil || size == 0 {
 		return make([]byte, size)
 	}
 	if addr < 0x10000 {
