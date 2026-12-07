@@ -39,14 +39,14 @@ const (
 	engineClientUtils = 14
 )
 
-// setAppIDForCurrentPipe is the id Steam's IPC gives
-// IClientUtils::SetAppIDForCurrentPipe. The method's code embeds it, which
-// finds the method wherever a Steam update moves it in its table.
-const setAppIDForCurrentPipe uint32 = 0x33788038
+// setAppIDForCurrentPipe is the IClientUtils method that names the app. Its
+// code hands this name to Steam's IPC for error reports, which finds the method
+// in any Steam build: its slot and its IPC id both change between builds.
+const setAppIDForCurrentPipe = "SetAppIDForCurrentPipe"
 
 const (
 	scannedMethods = 48
-	scannedCode    = 256
+	scannedCode    = 512
 	// A table's length isn't recorded, but its methods are compiled together.
 	methodSpread = 16 << 20
 )
@@ -109,9 +109,9 @@ func connect(appID int) (*connection, error) {
 
 func (c *connection) nameApp(engine uintptr, appID uint32) error {
 	utils := bind[func(uintptr, int32) uintptr](engine, engineClientUtils)(engine, c.pipe)
-	method, ok := methodSending(utils, setAppIDForCurrentPipe)
+	method, ok := methodNamed(utils, setAppIDForCurrentPipe)
 	if !ok {
-		return &Error{Problem: SteamUnsupported, Err: errors.New("SetAppIDForCurrentPipe isn't where this version of the app looks for it")}
+		return &Error{Problem: SteamUnsupported, Err: errors.New(setAppIDForCurrentPipe + " isn't where this version of the app looks for it")}
 	}
 
 	var setAppID func(utils uintptr, appID uint32, trackProcess bool) uint32
@@ -156,31 +156,89 @@ func bind[F any](object uintptr, slot int) F {
 	return fn
 }
 
-// methodSending finds the method of an internal Steam interface that sends the
-// given id over IPC. It reports false for anything that isn't such an object,
+// methodNamed finds the method of an internal Steam interface whose code refers
+// to its own name. It reports false for anything that isn't such an object,
 // which is what a moved IClientEngine slot would hand back.
-func methodSending(object uintptr, id uint32) (method uintptr, ok bool) {
-	defer debug.SetPanicOnFault(debug.SetPanicOnFault(true))
-	defer func() {
-		if recover() != nil {
-			method, ok = 0, false
-		}
-	}()
-
-	want := binary.LittleEndian.AppendUint32(nil, id)
-	table := word(object)
-	first := word(table)
-	for slot := range uintptr(scannedMethods) {
-		candidate := word(table + slot*unsafe.Sizeof(table))
-		if max(candidate, first)-min(candidate, first) > methodSpread {
-			break
-		}
-		if bytes.Contains(unsafe.Slice((*byte)(pointer(candidate)), scannedCode), want) {
-			return candidate, true
+func methodNamed(object uintptr, name string) (uintptr, bool) {
+	methods := methodTable(object)
+	text := append([]byte(name), 0)
+	for _, method := range methods {
+		if refersTo(peek(method, codeSize(method, methods)), method, text) {
+			return method, true
 		}
 	}
 
 	return 0, false
+}
+
+func methodTable(object uintptr) []uintptr {
+	table, ok := peekWord(object)
+	if !ok {
+		return nil
+	}
+
+	methods := make([]uintptr, 0, scannedMethods)
+	for slot := range uintptr(scannedMethods) {
+		method, ok := peekWord(table + slot*unsafe.Sizeof(table))
+		if !ok || (slot > 0 && max(method, methods[0])-min(method, methods[0]) > methodSpread) {
+			break
+		}
+		methods = append(methods, method)
+	}
+
+	return methods
+}
+
+// codeSize stops a method's code at the next method's, so a short method isn't
+// credited with the name its neighbour refers to.
+func codeSize(method uintptr, methods []uintptr) int {
+	size := uintptr(scannedCode)
+	for _, other := range methods {
+		if other > method {
+			size = min(size, other-method)
+		}
+	}
+
+	return int(size)
+}
+
+// refersTo reports whether the code at address loads the address of text, which
+// x86-64 compilers do with lea reg, [rip+offset].
+func refersTo(code []byte, address uintptr, text []byte) bool {
+	for i := 0; i+7 <= len(code); i++ {
+		if (code[i] != 0x48 && code[i] != 0x4c) || code[i+1] != 0x8d || code[i+2]&0xc7 != 0x05 {
+			continue
+		}
+
+		offset := int32(binary.LittleEndian.Uint32(code[i+3:]))
+		if bytes.Equal(peek(address+uintptr(i+7)+uintptr(offset), len(text)), text) {
+			return true
+		}
+	}
+
+	return false
+}
+
+// peek copies memory out of Steam's library, or returns nil where there's none
+// to read: the addresses come from scanning code, and some won't be addresses.
+func peek(address uintptr, size int) (data []byte) {
+	defer debug.SetPanicOnFault(debug.SetPanicOnFault(true))
+	defer func() {
+		if recover() != nil {
+			data = nil
+		}
+	}()
+
+	return bytes.Clone(unsafe.Slice((*byte)(pointer(address)), size))
+}
+
+func peekWord(address uintptr) (uintptr, bool) {
+	data := peek(address, int(unsafe.Sizeof(address)))
+	if data == nil {
+		return 0, false
+	}
+
+	return uintptr(binary.LittleEndian.Uint64(data)), true
 }
 
 func word(address uintptr) uintptr {
