@@ -13,6 +13,9 @@
     --color-ink: #4b3129;
     --color-ink-soft: #7d6152;
     --color-button: #5b3d34;
+    /* The footer controls let the parchment show through, as the game's do;
+       on the parchment this averages out to --color-button. */
+    --color-button-glass: rgb(47 17 16 / 0.75);
     --color-cream: #f6dfc3;
 }
 

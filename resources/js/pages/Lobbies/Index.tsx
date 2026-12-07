@@ -253,7 +253,7 @@ export default function Index({ lobbies, rules, rulesList, error }: Props) {
 
                         <div className="flex items-center gap-1.5">
                             <ArrowButton label="Previous house rules" direction="left" onClick={() => cycle(-1)} />
-                            <span className="min-w-[12.25rem] rounded-[5px] bg-[#c9ae8f]/75 px-2.5 py-1.5 text-center text-[1.65rem] uppercase text-ink">
+                            <span className="min-w-[12.25rem] rounded-[5px] bg-[#3d3027]/20 px-2.5 py-1.5 text-center text-[1.65rem] uppercase text-ink">
                                 {rulesList[current]?.label}
                             </span>
                             <ArrowButton label="Next house rules" direction="right" onClick={() => cycle(1)} />
@@ -711,7 +711,7 @@ function MemberPanel({
 }
 
 const buttonStyle =
-    'inline-flex h-[4.75rem] w-[12.4rem] items-center justify-center rounded-[6px] bg-button text-[2.6rem] uppercase text-cream ring-1 ring-[#3e2a23]/60 transition hover:brightness-115 active:brightness-95 disabled:opacity-70';
+    'inline-flex h-[4.75rem] w-[12.4rem] items-center justify-center rounded-[6px] bg-button-glass text-[2.6rem] uppercase text-cream ring-1 ring-[#3e2a23]/60 transition hover:brightness-115 active:brightness-95 disabled:opacity-70';
 
 function GameButton({ children, onClick, disabled }: { children: string; onClick: () => void; disabled?: boolean }) {
     return (
@@ -735,7 +735,7 @@ function ArrowButton({
             type="button"
             aria-label={label}
             onClick={onClick}
-            className="flex h-[3.1rem] w-[4.1rem] items-center justify-center rounded-[6px] bg-button ring-1 ring-[#3e2a23]/60 transition hover:brightness-115"
+            className="flex h-[3.1rem] w-[4.1rem] items-center justify-center rounded-[6px] bg-button-glass ring-1 ring-[#3e2a23]/60 transition hover:brightness-115"
         >
             <svg
                 viewBox="0 0 10 12"
@@ -772,7 +772,7 @@ function GameCheckbox({
                 disabled={locked}
                 onChange={(event) => onChange(event.target.checked)}
             />
-            <span className="flex h-[3.1rem] w-[3.1rem] items-center justify-center rounded-[6px] bg-button ring-1 ring-[#3e2a23]/60 transition peer-hover:brightness-115 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink">
+            <span className="flex h-[3.1rem] w-[3.1rem] items-center justify-center rounded-[6px] bg-button-glass ring-1 ring-[#3e2a23]/60 transition peer-hover:brightness-115 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink">
                 {checked && (
                     <svg viewBox="0 0 12 10" className="h-[1.3rem] w-[1.3rem] fill-none stroke-cream stroke-[2.2]">
                         <path d="M1 5.2 L4.4 8.5 L11 1.5" />
