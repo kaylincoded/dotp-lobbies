@@ -23,7 +23,8 @@ const (
 
 // RawLobby is one lobby exactly as Steam reports it.
 type RawLobby struct {
-	ID         uint64
+	ID uint64
+	// Owner is the game's host, which isn't always Steam's lobby owner.
 	Owner      uint64
 	OwnerName  string
 	Members    int
@@ -208,7 +209,6 @@ func (c *Client) await(ctx context.Context, call uint64) error {
 func (c *Client) lobby(id uint64) RawLobby {
 	lobby := RawLobby{
 		ID:         id,
-		Owner:      c.api.getLobbyOwner(c.mm, id),
 		Members:    int(c.api.getNumMembers(c.mm, id)),
 		MaxMembers: int(c.api.getMemberLimit(c.mm, id)),
 		Data:       map[string]string{},
@@ -223,12 +223,21 @@ func (c *Client) lobby(id uint64) RawLobby {
 		}
 	}
 
-	// GetLobbyOwner is 0 for non-members, so fall back to the host's SteamID the game publishes...
-	if lobby.Owner == 0 {
-		lobby.Owner, _ = strconv.ParseUint(lobby.Data["HostAddress"], 10, 64)
-	}
+	lobby.Owner = host(lobby.Data, c.api.getLobbyOwner(c.mm, id))
 
 	return lobby
+}
+
+// host is who the game says hosts a lobby, as its browser shows. Steam's lobby
+// owner isn't that: Steam names the owner only to the lobby's members, and
+// hands ownership to another member whenever the owner drops out of the Steam
+// lobby, which leaves the game's host where it was.
+func host(data map[string]string, steamOwner uint64) uint64 {
+	if published, err := strconv.ParseUint(data["HostAddress"], 10, 64); err == nil && published != 0 {
+		return published
+	}
+
+	return steamOwner
 }
 
 // resolveOwnerNames follows LobbyItem.ResolveLobbyName: the lobby name is the
