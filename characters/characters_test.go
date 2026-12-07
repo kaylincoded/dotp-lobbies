@@ -119,6 +119,34 @@ func TestReadPlayersFollowsTheLobbyManager(t *testing.T) {
 	}
 }
 
+func TestReadPlayersUsesTheColorSlotBeforeTheColorIsSet(t *testing.T) {
+	l := layouts[0]
+	game := newFakeGame()
+	base := game.module(l)
+	game.lobby(base, l, []Player{{SteamID: 10, Name: "PorchLightPete", Character: "Pete Varnell", Color: "#EC8175"}})
+
+	record := game.firstRecord(base, l)
+	for j := range 4 {
+		game.put32(record+l.color+uint64(4*j), 0)
+	}
+	game.put32(record+l.colorSlot, 6)
+
+	got, err := readPlayers(game, base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got[0].Color != "#49E7C5" {
+		t.Fatalf("got color %q, want slot 6's #49E7C5", got[0].Color)
+	}
+}
+
+func (g *fakeGame) firstRecord(base uint64, l layout) uint64 {
+	r := reader{mem: g}
+	list := r.ptr(r.ptr(r.ptr(r.ptr(base+l.managerClass)+l.staticFields)+l.instance) + l.players)
+
+	return r.ptr(r.ptr(list+listItems) + arrayData)
+}
+
 func TestReadPlayersRefusesAnUnknownGameBuild(t *testing.T) {
 	l := layouts[0]
 	l.stamp++

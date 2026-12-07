@@ -63,7 +63,13 @@ type layout struct {
 	steamName uint64 // LobbyPlayer.steamUsername
 	character uint64 // LobbyPlayer.characterName
 	steamID   uint64 // LobbyPlayer.steamID
+	colorSlot uint64 // LobbyPlayer.colorIndex
 	color     uint64 // LobbyPlayer.playerColor, a UnityEngine.Color
+
+	// palette is LobbyManager.playerColors from the build's sharedassets0.assets.
+	// The server assigns colorIndex as a player joins and the client turns it
+	// into playerColor a moment later, so a read in between uses the palette.
+	palette []string
 }
 
 var layouts = []layout{
@@ -71,7 +77,11 @@ var layouts = []layout{
 	{
 		stamp: 0x6b09c2e9, imageSize: 0x50e6000,
 		managerClass: 0x46d4718, staticFields: 0xb8, instance: 0x0, players: 0x98,
-		steamName: 0x80, character: 0x88, steamID: 0x90, color: 0xb4,
+		steamName: 0x80, character: 0x88, steamID: 0x90, colorSlot: 0xb0, color: 0xb4,
+		palette: []string{
+			"#EC8175", "#818EFF", "#A9AD26", "#5FCF5F", "#E279D8", "#A678F3",
+			"#49E7C5", "#49D4E7", "#A86548", "#578741", "#983146",
+		},
 	},
 }
 
@@ -149,6 +159,9 @@ func readPlayers(mem memory, base uint64) ([]Player, error) {
 			Character: r.str(r.ptr(record + l.character)),
 			Color:     r.color(record + l.color),
 		}
+		if player.Color == "" {
+			player.Color = l.slotColor(int32(r.u32(record + l.colorSlot)))
+		}
 		if r.err != nil {
 			return nil, fmt.Errorf("characters: reading player %d: %w", i, r.err)
 		}
@@ -218,9 +231,21 @@ func (r *reader) str(addr uint64) string {
 	return string(utf16.Decode(units))
 }
 
-// color formats a UnityEngine.Color the way the game's <color=#RRGGBB> tags do.
+func (l *layout) slotColor(slot int32) string {
+	if slot < 0 || int(slot) >= len(l.palette) {
+		return ""
+	}
+
+	return l.palette[slot]
+}
+
+// color formats a UnityEngine.Color the way the game's <color=#RRGGBB> tags
+// do; an unset color (alpha 0) is empty.
 func (r *reader) color(addr uint64) string {
-	b := r.bytes(addr, 12)
+	b := r.bytes(addr, 16)
+	if math.Float32frombits(binary.LittleEndian.Uint32(b[12:])) <= 0 {
+		return ""
+	}
 	channel := func(i int) uint8 {
 		f := math.Float32frombits(binary.LittleEndian.Uint32(b[i*4:]))
 		if math.IsNaN(float64(f)) {
