@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.6
+
+- The column headers line up with the values under them, as they do in the game.
+- The scrollbar is the game's width, with its small rounded corners, and keeps the ordinary pointer instead of a grab cursor.
+- The checkbox, house rules arrows, house rules label and Refresh button let the parchment show through, like the game's.
+
 ## 0.1.5
 
 - The scrollbar beside the lobby list works: it follows the list as it scrolls, and you can drag it or click above or below it to page. It used to be a fixed bar that never moved.
