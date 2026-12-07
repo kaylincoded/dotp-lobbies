@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.7
+
+- Checking lobbies no longer makes Steam show you as playing. Since 0.1.4, friends got a "now playing" notification every time the list refreshed, which with Auto Refresh was every 15 seconds.
+- If a Steam update ever stops that from working, the app says "This version of Steam isn't supported yet" instead of going back to showing you as playing.
+
 ## 0.1.6
 
 - The column headers line up with the values under them, as they do in the game.
