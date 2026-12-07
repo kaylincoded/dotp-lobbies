@@ -99,7 +99,7 @@ func (c *Client) Lobbies(ctx context.Context) ([]RawLobby, error) {
 		wanted = append(wanted, mine)
 	}
 
-	lobbies = append(lobbies, c.missingLobbies(ctx, lobbies, wanted)...)
+	lobbies = append(lobbies, c.missingLobbies(ctx, lobbies, wanted, mine)...)
 	for i := range lobbies {
 		lobbies[i].Friends = byLobby[lobbies[i].ID]
 		if mine != 0 && lobbies[i].ID == mine {
@@ -346,7 +346,7 @@ func (c *Client) lobbyOf(account uint64) uint64 {
 
 // missingLobbies loads lobbies you or your friends are in that the search left
 // out, such as full ones; RequestLobbyData works for non-members of public lobbies...
-func (c *Client) missingLobbies(ctx context.Context, listed []RawLobby, wanted []uint64) []RawLobby {
+func (c *Client) missingLobbies(ctx context.Context, listed []RawLobby, wanted []uint64, mine uint64) []RawLobby {
 	seen := make(map[uint64]bool, len(listed))
 	for _, lobby := range listed {
 		seen[lobby.ID] = true
@@ -373,7 +373,7 @@ func (c *Client) missingLobbies(ctx context.Context, listed []RawLobby, wanted [
 				waiting = append(waiting, id)
 				continue
 			}
-			if lobby := c.lobby(id); !strings.EqualFold(lobby.Data["type"], "Private") {
+			if lobby := c.lobby(id); id == mine || !private(lobby) {
 				found = append(found, lobby)
 			}
 		}
@@ -387,6 +387,12 @@ func (c *Client) missingLobbies(ctx context.Context, listed []RawLobby, wanted [
 	}
 
 	return found
+}
+
+// private lobbies are left out, as the game's browser leaves them out. The one
+// you're in is no secret to you, so that one is listed all the same.
+func private(lobby RawLobby) bool {
+	return strings.EqualFold(lobby.Data["type"], "Private")
 }
 
 func cString(b []byte) string {

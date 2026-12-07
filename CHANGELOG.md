@@ -3,6 +3,7 @@
 ## 0.1.8
 
 - The lobby you're playing in keeps its host's name. It could switch to another player's name during a match, or to yours near the end as people left.
+- The lobby you're playing in is listed even when its host made it private. Private lobbies you aren't in stay hidden.
 
 ## 0.1.7
 

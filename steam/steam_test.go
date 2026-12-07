@@ -23,3 +23,11 @@ func TestHostIsTheOneTheGamePublishes(t *testing.T) {
 		}
 	}
 }
+
+func TestPrivateLobbiesAreRecognisedHoweverTheTypeIsCased(t *testing.T) {
+	for kind, want := range map[string]bool{"Private": true, "private": true, "Public": false, "FriendsOnly": false, "": false} {
+		if got := private(RawLobby{Data: map[string]string{"type": kind}}); got != want {
+			t.Errorf("private(type=%q) = %v, want %v", kind, got, want)
+		}
+	}
+}
