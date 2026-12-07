@@ -522,7 +522,8 @@ const OUTLINE = Array.from({ length: 16 }, (_, i) => {
 }).join(', ');
 
 // GameScrollbar stands in for the list's hidden native scrollbar, drawn the
-// way the game draws its own: a dark thumb on a faint track.
+// way the game draws its own: a dark thumb on a faint track, with the
+// ordinary pointer rather than a grab cursor.
 function GameScrollbar({ target }: { target: RefObject<HTMLDivElement | null> }) {
     const track = useRef<HTMLDivElement>(null);
     const drag = useRef<{ startY: number; startScroll: number } | null>(null);
@@ -602,12 +603,12 @@ function GameScrollbar({ target }: { target: RefObject<HTMLDivElement | null> })
             aria-controls="lobby-list"
             aria-orientation="vertical"
             aria-valuenow={Math.round((thumb.top / Math.max(1 - thumb.height, 0.0001)) * 100)}
-            className="relative mt-3 h-[45rem] w-2.5 rounded-full bg-button/20"
+            className="relative mt-3 h-[45rem] w-[1.13rem] rounded-[0.2rem] bg-button/20"
             onPointerDown={page}
             onWheel={(event) => target.current?.scrollBy({ top: event.deltaY })}
         >
             <div
-                className={`absolute inset-x-0 rounded-full bg-button ${thumb.scrollable ? 'cursor-grab hover:bg-[#6d4a3a] active:cursor-grabbing' : ''}`}
+                className={`absolute inset-x-0 rounded-[0.2rem] bg-button ${thumb.scrollable ? 'hover:bg-[#6d4a3a]' : ''}`}
                 style={{ top: `${thumb.top * 100}%`, height: `${thumb.height * 100}%` }}
                 onPointerDown={startDrag}
                 onPointerMove={moveDrag}
