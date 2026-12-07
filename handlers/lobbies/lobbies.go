@@ -1,11 +1,16 @@
 package lobbies
 
 import (
+	"context"
 	"errors"
+	"log"
+	"slices"
+	"time"
 
 	"go.laravel.com/inertia"
 	"go.laravel.com/web"
 
+	"app/characters"
 	"app/services"
 	"app/steam"
 	"app/trailerpark"
@@ -44,6 +49,7 @@ func Index(r *web.Request) *web.Response {
 		lobbies = append(lobbies, lobby)
 	}
 
+	addCharacters(r, lobbies)
 	props["lobbies"] = lobbies
 
 	return inertia.Render("Lobbies/Index", props)
@@ -76,4 +82,27 @@ func steamProblem(err error) problem {
 	}
 
 	return problem{Title: "Couldn't reach Steam", Hint: steam.SteamUnavailable.Hint(), Detail: err.Error()}
+}
+
+// addCharacters adds in-game names to the lobby you're in. They're a nicety, so
+// a game that isn't running or was updated just leaves them out.
+func addCharacters(r *web.Request, lobbies []trailerpark.Lobby) {
+	source := services.From(r).Characters
+	joined := slices.IndexFunc(lobbies, func(l trailerpark.Lobby) bool { return l.Joined })
+	if source == nil || joined < 0 {
+		return
+	}
+
+	ctx, cancel := context.WithTimeout(r, 10*time.Second)
+	defer cancel()
+
+	players, err := source.Players(ctx)
+	if err != nil {
+		if !errors.Is(err, characters.ErrNotRunning) {
+			log.Printf("reading character names: %v", err)
+		}
+		return
+	}
+
+	lobbies[joined].AddCharacters(players)
 }

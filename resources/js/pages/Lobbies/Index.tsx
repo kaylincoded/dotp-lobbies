@@ -8,6 +8,10 @@ interface Member {
     host: boolean;
     you: boolean;
     friend: boolean;
+    // character is the in-game name, known only for the match you're playing in.
+    character?: string;
+    // color is the player's in-game color as #RRGGBB, read from the same record.
+    color?: string;
 }
 
 interface Lobby {
@@ -421,8 +425,11 @@ function memberRole(member: Member): string {
     if (member.host) {
         return member.friend ? 'Host · Friend' : 'Host';
     }
+    if (member.you) {
+        return 'You';
+    }
 
-    return member.you ? 'You' : 'Friend';
+    return member.friend ? 'Friend' : '';
 }
 
 function FriendCount({ count }: { count: number }) {
@@ -490,6 +497,21 @@ function FitName({ name }: { name: string }) {
     );
 }
 
+// OUTLINE draws the dark edge the game puts around colored player names; text
+// shadows rather than -webkit-text-stroke, which eats into the letters.
+const OUTLINE = [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+    [1, 1],
+    [-1, -1],
+    [1, -1],
+    [-1, 1],
+]
+    .map(([x, y]) => `${x * 0.07}rem ${y * 0.07}rem 0 #1b1210`)
+    .join(', ');
+
 function MemberPanel({
     lobby,
     watched,
@@ -527,10 +549,17 @@ function MemberPanel({
                                 href={member.profileUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="truncate text-[1.6rem] hover:text-[#7a4a32]"
+                                className={`truncate text-[1.6rem] uppercase ${member.color ? '-mx-[0.15rem] px-[0.15rem] hover:brightness-110' : 'hover:text-[#7a4a32]'}`}
+                                style={member.color ? { color: member.color, textShadow: OUTLINE } : undefined}
                             >
                                 {member.name || member.id}
                             </a>
+                            {member.character &&
+                                member.character.trim().toLowerCase() !== member.name.toLowerCase() && (
+                                    <span className="truncate text-[1.35rem] text-ink-soft/80">
+                                        {member.character.trim()}
+                                    </span>
+                                )}
                             {member.friend && (
                                 <span title="Your Steam friend" aria-label="Your Steam friend" className="shrink-0">
                                     <PersonIcon className="h-[1.6rem] w-[1.6rem] -translate-y-[0.18rem] fill-button" />

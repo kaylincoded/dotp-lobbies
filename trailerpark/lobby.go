@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strconv"
 
+	"app/characters"
 	"app/steam"
 )
 
@@ -58,6 +59,9 @@ type Member struct {
 	Host       bool   `json:"host"`
 	You        bool   `json:"you"`
 	Friend     bool   `json:"friend"`
+	// Character and Color are only known for the match you're playing in.
+	Character string `json:"character,omitempty"`
+	Color     string `json:"color,omitempty"`
 }
 
 func Decode(raw steam.RawLobby) Lobby {
@@ -115,6 +119,15 @@ func members(raw steam.RawLobby, hostName string) []Member {
 		list = append(list, friendMember)
 	}
 
+	// Everyone is only filled in for the lobby you're in; the rest go after the host, you and friends...
+	for _, other := range raw.Everyone {
+		id := strconv.FormatUint(other.ID, 10)
+		if slices.ContainsFunc(list, func(m Member) bool { return m.ID == id }) {
+			continue
+		}
+		list = append(list, member(other.ID, other.Name))
+	}
+
 	return list
 }
 
@@ -167,5 +180,21 @@ func stateLabel(state string) string {
 		return "Ended"
 	default:
 		return state
+	}
+}
+
+// AddCharacters fills in the in-game names and colors of the lobby you're in.
+func (l *Lobby) AddCharacters(players []characters.Player) {
+	if !l.Joined {
+		return
+	}
+
+	for i := range l.Members {
+		for _, p := range players {
+			if strconv.FormatUint(p.SteamID, 10) == l.Members[i].ID {
+				l.Members[i].Character = p.Character
+				l.Members[i].Color = p.Color
+			}
+		}
 	}
 }

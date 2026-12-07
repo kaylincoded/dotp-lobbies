@@ -35,6 +35,9 @@ type RawLobby struct {
 	Friends    []Member
 	// You is set when your own account is in this lobby, e.g. while you play in it.
 	You *Member
+	// Everyone lists every member, which Steam only shares with members, so
+	// it is filled in only for the lobby you're in...
+	Everyone []Member
 }
 
 // Member is a lobby member visible without joining: one of your Steam
@@ -102,12 +105,24 @@ func (c *Client) Lobbies(ctx context.Context) ([]RawLobby, error) {
 		lobbies[i].Friends = byLobby[lobbies[i].ID]
 		if mine != 0 && lobbies[i].ID == mine {
 			lobbies[i].You = &Member{ID: c.self, Name: c.api.personaName(c.friends, c.self)}
+			lobbies[i].Everyone = c.everyone(lobbies[i].ID)
 		}
 	}
 
 	c.resolveOwnerNames(ctx, lobbies)
 
 	return lobbies, nil
+}
+
+// Close disconnects from Steam, so Steam stops treating the game as running.
+func (c *Client) Close() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	if c.api != nil {
+		c.api.shutdown()
+		c.api = nil
+	}
 }
 
 func (c *Client) init() error {
@@ -240,6 +255,15 @@ func (c *Client) resolveOwnerNames(ctx context.Context, lobbies []RawLobby) {
 			if lobbies[i].OwnerName == "" && lobbies[i].Owner != 0 {
 				pending++
 			}
+			for j := range lobbies[i].Everyone {
+				member := &lobbies[i].Everyone[j]
+				if member.Name == "" {
+					member.Name = c.personaName(member.ID)
+				}
+				if member.Name == "" {
+					pending++
+				}
+			}
 		}
 
 		if pending == 0 {
@@ -253,6 +277,19 @@ func (c *Client) resolveOwnerNames(ctx context.Context, lobbies []RawLobby) {
 			c.api.runCallbacks()
 		}
 	}
+}
+
+// everyone lists a lobby's members; empty unless your account is in it...
+func (c *Client) everyone(lobby uint64) []Member {
+	count := c.api.getNumMembers(c.mm, lobby)
+	members := make([]Member, 0, count)
+	for i := range count {
+		if id := c.api.getLobbyMember(c.mm, lobby, i); id != 0 {
+			members = append(members, Member{ID: id})
+		}
+	}
+
+	return members
 }
 
 func (c *Client) personaName(steamID uint64) string {

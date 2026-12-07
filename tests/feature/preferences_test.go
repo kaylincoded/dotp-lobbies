@@ -25,11 +25,11 @@ func TestTheDesktopAppRemembersPreferences(t *testing.T) {
 
 	client.PutJSON("/preferences", map[string]any{
 		"autoRefresh": true,
-		"watching":    map[string]string{"76561198000000010": "PorchLightPete"},
+		"watching":    map[string]string{"10": "PorchLightPete"},
 	}).AssertNoContent()
 
 	client.Get("/").
 		AssertOK().
 		AssertProp("preferences.autoRefresh", true).
-		AssertProp("preferences.watching.76561198000000010", "PorchLightPete")
+		AssertProp("preferences.watching.10", "PorchLightPete")
 }

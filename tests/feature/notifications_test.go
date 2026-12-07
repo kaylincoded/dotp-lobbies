@@ -31,7 +31,7 @@ func TestTheDesktopAppSendsANativeNotification(t *testing.T) {
 	services.From(client.Context()).Notifier = sent
 
 	client.PostJSON("/notifications", map[string]string{
-		"id":    "dotp-76561198000000010",
+		"id":    "dotp-10",
 		"title": "PorchLightPete's lobby is joinable",
 		"body":  "4/12 players",
 		"url":   "steam://joinlobby/3640200/1/2",

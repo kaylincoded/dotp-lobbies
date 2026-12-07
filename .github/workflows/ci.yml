@@ -41,4 +41,6 @@ jobs:
             - run: npm ci
             - run: npm run build
             - run: sudo apt-get update && sudo apt-get install -y nsis
+            # The Linux app embeds the Windows game reader it runs under Proton.
+            - run: go generate ./characters
             - run: go tool mygo build -platform linux/amd64,windows/amd64

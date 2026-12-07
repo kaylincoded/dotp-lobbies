@@ -12,11 +12,16 @@ import (
 	"slices"
 
 	"github.com/egoist/mygo"
+
+	"app/steam"
 )
 
 const title = "Dawson Oaks Lobbies"
 
 func main() {
+	// A Steam query helper answers and exits before the app takes its single-instance lock...
+	steam.RunHelperIfRequested()
+
 	if !mygo.App.RequestSingleInstanceLock() {
 		return
 	}

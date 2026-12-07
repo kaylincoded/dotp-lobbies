@@ -2,17 +2,23 @@
 
 A desktop lobby browser for [Dawson Oaks Trailer Park](https://store.steampowered.com/app/3640200/). It lists the game's open Steam lobbies the same way the in-game browser does, so you can check who's playing, see which lobbies your friends are in, and get a notification when a lobby opens up, all without launching the game.
 
-![Dawson Oaks Lobbies showing four lobbies, one expanded with its host, you and a friend](docs/screenshot.webp)
+![Dawson Oaks Lobbies showing four lobbies, one expanded with every player's Steam name in their game color and their character name](docs/screenshot.webp)
 
 ## Features
 
 - The same lobby list as the game's browser: lobby name, players, language, house rules, play style and status, with the house rules filter.
 - Friends at a glance: a lobby with your Steam friends in it shows how many, and opening it lists them.
-- Marks the lobby you're currently in.
+- Marks the lobby you're currently in and lists everyone in it, with each player's character name and game color while you're playing.
 - Join a lobby that's waiting for players straight from the list, through Steam.
 - Auto refresh every 15 seconds.
 - Notify Me: get a desktop notification when a host's game ends and their lobby is joinable again.
 - Updates itself when a new release is out.
+
+## Character names
+
+While you're in a match, the lobby you're in shows each player's character name next to their Steam name, and their Steam name in their player color, the way the game's lobby does. Steam doesn't share character names, so the app reads them from the running game's memory. It only reads, never writes, and only the game's own list of players.
+
+On Linux the game runs under Proton, so the app runs a small Windows helper inside the game's Proton prefix, where Wine allows the read. It needs no root, setup or launch options. After a game update the names are hidden until the app learns where the new version keeps them.
 
 ## Install
 

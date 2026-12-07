@@ -31,6 +31,7 @@ type api struct {
 	getNumMembers     func(mm uintptr, lobby uint64) int32
 	getMemberLimit    func(mm uintptr, lobby uint64) int32
 	getLobbyOwner     func(mm uintptr, lobby uint64) uint64
+	getLobbyMember    func(mm uintptr, lobby uint64, index int32) uint64
 	getDataCount      func(mm uintptr, lobby uint64) int32
 	getDataByIndex    func(mm uintptr, lobby uint64, index int32, key *byte, keySize int32, value *byte, valueSize int32) bool
 	requestLobbyData  func(mm uintptr, lobby uint64) bool
@@ -90,6 +91,7 @@ func loadAPI() (*api, error) {
 		register(&a.getNumMembers, "SteamAPI_ISteamMatchmaking_GetNumLobbyMembers"),
 		register(&a.getMemberLimit, "SteamAPI_ISteamMatchmaking_GetLobbyMemberLimit"),
 		register(&a.getLobbyOwner, "SteamAPI_ISteamMatchmaking_GetLobbyOwner"),
+		register(&a.getLobbyMember, "SteamAPI_ISteamMatchmaking_GetLobbyMemberByIndex"),
 		register(&a.getDataCount, "SteamAPI_ISteamMatchmaking_GetLobbyDataCount"),
 		register(&a.getDataByIndex, "SteamAPI_ISteamMatchmaking_GetLobbyDataByIndex"),
 		register(&a.requestLobbyData, "SteamAPI_ISteamMatchmaking_RequestLobbyData"),
