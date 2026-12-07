@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5
+
+- The scrollbar beside the lobby list works: it follows the list as it scrolls, and you can drag it or click above or below it to page. It used to be a fixed bar that never moved.
+
 ## 0.1.4
 
 - The lobby you're in lists everyone in it, not only the host, you and your friends.
