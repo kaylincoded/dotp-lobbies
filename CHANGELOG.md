@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.9
+
+- Runs on ARM64 (aarch64) Linux, such as Snapdragon X laptops, with Steam's native ARM64 client. The install script picks the right build, and it updates itself like the x86-64 one.
+- On Linux, headings use the game's font instead of a plain stand-in.
+
 ## 0.1.8
 
 - The lobby you're playing in keeps its host's name. It could switch to another player's name during a match, or to yours near the end as people left.
