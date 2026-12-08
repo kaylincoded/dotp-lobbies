@@ -7,7 +7,11 @@ on:
 
 jobs:
     test:
-        runs-on: ubuntu-latest
+        # arm64 too: Steam's code is searched differently on each architecture.
+        strategy:
+            matrix:
+                runner: [ubuntu-latest, ubuntu-24.04-arm]
+        runs-on: ${{ matrix.runner }}
         steps:
             - uses: actions/checkout@v7
             - uses: actions/setup-go@v7
@@ -26,7 +30,7 @@ jobs:
             - run: go test ./...
 
     # Releases are built and signed locally (docs/RELEASING.md); this only checks
-    # that both platforms still package, without a signing key.
+    # that every platform still packages, without a signing key.
     package:
         runs-on: ubuntu-latest
         steps:
@@ -43,4 +47,4 @@ jobs:
             - run: sudo apt-get update && sudo apt-get install -y nsis
             # The Linux app embeds the Windows game reader it runs under Proton.
             - run: go generate ./characters
-            - run: go tool mygo build -platform linux/amd64,windows/amd64
+            - run: go tool mygo build -platform linux/amd64,linux/arm64,windows/amd64

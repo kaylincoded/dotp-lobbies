@@ -13,13 +13,14 @@ There is no unattended mode, on purpose.
 
 ## What a release contains
 
-`scripts/release.sh` runs `mygo build -upload` for `linux/amd64` and
-`windows/amd64` and uploads to a draft GitHub release:
+`scripts/release.sh` runs `mygo build -upload` for `linux/amd64`,
+`linux/arm64` and `windows/amd64` and uploads to a draft GitHub release.
+Every target cross-compiles from one x86-64 Linux machine:
 
 | Platform | Files | Updates itself |
 | --- | --- | --- |
 | Windows | `dotp-lobbies-setup-<version>-amd64.exe` (installer), `install.ps1` | Yes (per-user install) |
-| Linux | `dotp-lobbies-<version>-linux-amd64.tar.gz` + `install.sh` | Yes |
+| Linux | `dotp-lobbies-<version>-linux-{amd64,arm64}.tar.gz` + `install.sh` | Yes |
 | Linux | `.deb`, `.rpm`, `PKGBUILD` | No: package-manager installs leave updates to the package manager |
 | Both | `update-*.json` manifests, signed; `SHA256SUMS` | |
 

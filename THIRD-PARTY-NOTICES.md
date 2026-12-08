@@ -32,8 +32,8 @@ The project started from the Laravel for Go starter (github.com/laravel/go).
 
 ## Steamworks API (libsteam_api.so)
 
-The Linux build embeds `steam/libsteam_api.so`, the Steamworks API
-redistributable by Valve Corporation, under the Steamworks SDK terms. The
+The Linux build embeds `steam/libsteam_api.so` (amd64) or
+`steam/libsteam_api_arm64.so` (arm64), the Steamworks API redistributable by Valve Corporation, under the Steamworks SDK terms. The
 Windows build ships nothing of Valve's: it loads the `steam_api64.dll` from
 the user's own install of Dawson Oaks Trailer Park.
 

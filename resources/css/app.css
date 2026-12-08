@@ -19,6 +19,13 @@
     --color-cream: #f6dfc3;
 }
 
+/* WebKitGTK takes fontconfig's stand-in (Liberation Sans) for a missing
+   Impact, even through local(), so it never reaches Anton. On Linux the
+   game font starts with the bundled Anton instead. */
+html.linux {
+    --font-game: 'Anton', 'Haettenschweiler', 'Arial Narrow Bold', sans-serif;
+}
+
 /* The layout is sized in rem and is about 73rem wide and 80rem tall, so the
    root size follows the window to keep all of it on screen. */
 html {

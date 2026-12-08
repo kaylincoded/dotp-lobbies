@@ -2,19 +2,12 @@ package steam
 
 import (
 	"bytes"
-	_ "embed"
 	"fmt"
 	"os"
 	"path/filepath"
 
 	"github.com/ebitengine/purego"
 )
-
-// The game is Windows-only and runs under Proton here, so it has no Linux
-// Steamworks library of its own; the release carries Valve's redistributable...
-//
-//go:embed libsteam_api.so
-var bundledLibrary []byte
 
 func openLibrary() (uintptr, error) {
 	path := libraryOverride()
@@ -41,7 +34,7 @@ func openClientLibrary() (uintptr, error) {
 		return 0, fmt.Errorf("steam: finding the home directory: %w", err)
 	}
 
-	path := filepath.Join(home, ".steam", "sdk64", "steamclient.so")
+	path := filepath.Join(home, ".steam", clientSDKDir, "steamclient.so")
 	handle, err := purego.Dlopen(path, purego.RTLD_NOW|purego.RTLD_LOCAL)
 	if err != nil {
 		return 0, fmt.Errorf("steam: loading %s: %w", path, err)

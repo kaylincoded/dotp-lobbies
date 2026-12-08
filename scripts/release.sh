@@ -17,7 +17,7 @@ TAG=${1:?usage: scripts/release.sh vX.Y.Z [--dry-run]}
 DRY=0
 [[ ${2:-} == --dry-run ]] && DRY=1
 KEY=${DOTP_SIGNING_KEY:-$HOME/.config/dotp-lobbies-signing/mygo-update.key.age}
-PLATFORMS=linux/amd64,windows/amd64
+PLATFORMS=linux/amd64,linux/arm64,windows/amd64
 
 die() { printf 'release: %s\n' "$*" >&2; exit 1; }
 step() { printf '\n==> %s\n' "$*"; }

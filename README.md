@@ -42,6 +42,8 @@ curl -fsSL https://github.com/kaylincoded/dotp-lobbies/releases/latest/download/
 
 To uninstall: `sh install.sh --uninstall`.
 
+The script picks the x86-64 or ARM64 (aarch64) build to match your machine. The ARM64 build is tested on a Snapdragon X laptop with Steam's native ARM64 client.
+
 Each release also has `.deb` and `.rpm` packages. Those don't update themselves, so you'd download each new release by hand.
 
 ## Requirements

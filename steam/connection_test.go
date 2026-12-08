@@ -1,7 +1,6 @@
 package steam
 
 import (
-	"encoding/binary"
 	"runtime"
 	"testing"
 	"unsafe"
@@ -27,8 +26,7 @@ func newFakeInterface(names ...string) *fakeInterface {
 	for slot, name := range names {
 		code := f.memory[slot*fakeMethodSize:]
 		lea := 16
-		copy(code[lea:], []byte{0x48, 0x8d, 0x35}) // lea rsi, [rip+offset]
-		binary.LittleEndian.PutUint32(code[lea+3:], uint32(text-(slot*fakeMethodSize+lea+7)))
+		loadAddress(code, lea, uintptr(unsafe.Pointer(&code[lea])), uintptr(unsafe.Pointer(&f.memory[text])))
 		text += copy(f.memory[text:], name) + 1
 
 		f.table[slot] = uintptr(unsafe.Pointer(&code[0]))
