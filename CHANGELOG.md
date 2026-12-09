@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.10
+
+- Lobbies you aren't in show their host's name. They could stay on "Loading Name...", with a Join button that pointed at no host.
+
 ## 0.1.9
 
 - Runs on ARM64 (aarch64) Linux, such as Snapdragon X laptops, with Steam's native ARM64 client. The install script picks the right build, and it updates itself like the x86-64 one.
