@@ -2,7 +2,7 @@
 
 ## 0.1.10
 
-- Lobbies you aren't in show their host's name. They could stay on "Loading Name...", with a Join button that pointed at no host.
+- Lobbies you aren't in show their host's name. Before, they were stuck on "Loading Name...", and their Join button pointed at no host.
 
 ## 0.1.9
 
