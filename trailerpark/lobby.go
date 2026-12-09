@@ -65,20 +65,20 @@ type Member struct {
 }
 
 func Decode(raw steam.RawLobby) Lobby {
-	rules := houseRulesAt(raw.Data["HOUSERULES"])
-	state := raw.Data["state"]
+	rules := houseRulesAt(raw.Value("HOUSERULES"))
+	state := raw.Value("state")
 
 	lobby := Lobby{
 		ID:             strconv.FormatUint(raw.ID, 10),
 		Name:           raw.OwnerName,
 		HostID:         strconv.FormatUint(raw.Owner, 10),
-		Code:           raw.Data["LobbyCode"],
+		Code:           raw.Value("LobbyCode"),
 		Players:        raw.Members,
 		MaxPlayers:     raw.MaxMembers,
-		Language:       nameAt(Languages, raw.Data["language"], "Language"),
+		Language:       nameAt(Languages, raw.Value("language"), "Language"),
 		HouseRules:     rules,
 		HouseRulesName: houseRulesNames[rules],
-		PlayStyle:      nameAt(PlayStyles, raw.Data["playstyle"], "Style"),
+		PlayStyle:      nameAt(PlayStyles, raw.Value("playstyle"), "Style"),
 		State:          stateLabel(state),
 		Joinable:       raw.You == nil && state == "WaitingForPlayers" && raw.Members < raw.MaxMembers,
 		Joined:         raw.You != nil,

@@ -38,6 +38,27 @@ type RawLobby struct {
 	Everyone []Member
 }
 
+// Value is a lobby data value, with the key matched as Steam matches it:
+// ignoring case. The game's keys keep to no one case (HOUSERULES, LobbyCode,
+// hostAddress), so an exact match can miss a key that is there.
+func (l RawLobby) Value(key string) string {
+	return value(l.Data, key)
+}
+
+func value(data map[string]string, key string) string {
+	if v, ok := data[key]; ok {
+		return v
+	}
+
+	for k, v := range data {
+		if strings.EqualFold(k, key) {
+			return v
+		}
+	}
+
+	return ""
+}
+
 // Member is a lobby member visible without joining: one of your Steam
 // friends whose rich presence points at the lobby.
 type Member struct {
@@ -233,7 +254,7 @@ func (c *Client) lobby(id uint64) RawLobby {
 // hands ownership to another member whenever the owner drops out of the Steam
 // lobby, which leaves the game's host where it was.
 func host(data map[string]string, steamOwner uint64) uint64 {
-	if published, err := strconv.ParseUint(data["HostAddress"], 10, 64); err == nil && published != 0 {
+	if published, err := strconv.ParseUint(value(data, "HostAddress"), 10, 64); err == nil && published != 0 {
 		return published
 	}
 
@@ -392,7 +413,7 @@ func (c *Client) missingLobbies(ctx context.Context, listed []RawLobby, wanted [
 // private lobbies are left out, as the game's browser leaves them out. The one
 // you're in is no secret to you, so that one is listed all the same.
 func private(lobby RawLobby) bool {
-	return strings.EqualFold(lobby.Data["type"], "Private")
+	return strings.EqualFold(lobby.Value("type"), "Private")
 }
 
 func cString(b []byte) string {

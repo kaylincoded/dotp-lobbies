@@ -13,6 +13,7 @@ func TestHostIsTheOneTheGamePublishes(t *testing.T) {
 	}{
 		{"a lobby you aren't in, where Steam names no owner", map[string]string{"HostAddress": "76561198000000001"}, 0, cube},
 		{"a lobby you're in after Steam moved ownership to another member", map[string]string{"HostAddress": "76561198000000001"}, harry, cube},
+		{"a lobby whose host is published under another case of the key", map[string]string{"hostAddress": "76561198000000001"}, 0, cube},
 		{"a lobby whose game published no host", map[string]string{}, harry, harry},
 		{"a lobby whose published host isn't a SteamID", map[string]string{"HostAddress": "localhost"}, harry, harry},
 	}
